@@ -78,15 +78,6 @@ export interface HashrateResponse {
   currentDifficulty: number;
 }
 
-export interface LightningLatest {
-  latest: {
-    channel_count: number;
-    node_count: number;
-    total_capacity: number;
-    added: string;
-  };
-}
-
 export interface TipBlock {
   id: string;
   height: number;
@@ -101,7 +92,7 @@ export const mempoolRest = {
   fees: () => getJson<FeesResponse>("/v1/fees/recommended"),
   difficulty: () => getJson<DifficultyAdjustment>("/v1/difficulty-adjustment"),
   hashrate: () => getJson<HashrateResponse>("/v1/mining/hashrate/3d"),
-  lightning: () => getJson<LightningLatest>("/v1/lightning/statistics/latest"),
+  lightning: () => getJson<unknown>("/v1/lightning/statistics/1y"),
   tipHeight: async () => Number(await getText("/blocks/tip/height")),
   tipHash: async () => getText("/blocks/tip/hash"),
   recentBlocks: () => getJson<TipBlock[]>("/v1/blocks"),

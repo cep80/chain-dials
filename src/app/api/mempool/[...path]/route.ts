@@ -12,6 +12,7 @@ const ALLOWED = new Set([
   "v1/difficulty-adjustment",
   "v1/mining/hashrate/3d",
   "v1/lightning/statistics/latest",
+  "v1/lightning/statistics/1y",
   "v1/blocks",
   "blocks/tip/height",
   "blocks/tip/hash",
