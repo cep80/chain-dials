@@ -12,6 +12,7 @@ import { DEFAULT_FAVORITES } from "@/lib/metrics";
 import type { ChainId } from "@/lib/chains/types";
 import type { mempoolRest, MempoolBlockProjection, RecentMempoolTx } from "@/lib/mempool-rest";
 import { jsonResource } from "@/lib/data/resource";
+import { newestLightning } from "@/lib/liquidity/parse";
 import { MempoolWs } from "@/lib/mempool-ws";
 import {
   mergeRecentTxs,
@@ -471,18 +472,17 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
           applyNumeric(set, get, "retarget_change", difficulty.difficultyChange);
           applyNumeric(set, get, "retarget_blocks", difficulty.remainingBlocks);
       });
-      follow<Awaited<ReturnType<typeof mempoolRest.lightning>>>("lightning", "/v1/lightning/statistics/latest", (data) => {
-        if (!data?.latest) return;
-          const ln = data.latest;
-          const lnAt = Date.parse(ln.added) || Date.now();
-          applyNumeric(set, get, "ln_capacity", ln.total_capacity / 1e8, {
-            lnCapacitySats: ln.total_capacity,
-            lnNodes: ln.node_count,
-            lnChannels: ln.channel_count,
-            lnUpdatedAt: lnAt,
+      follow<Awaited<ReturnType<typeof mempoolRest.lightning>>>("lightning", "/v1/lightning/statistics/1y", (data) => {
+          const ln = newestLightning(data);
+          if (!ln) return;
+          applyNumeric(set, get, "ln_capacity", ln.capacitySats / 1e8, {
+            lnCapacitySats: ln.capacitySats,
+            lnNodes: ln.nodes,
+            lnChannels: ln.channels,
+            lnUpdatedAt: ln.at,
           });
-          applyNumeric(set, get, "ln_nodes", ln.node_count);
-          applyNumeric(set, get, "ln_channels", ln.channel_count);
+          if (ln.nodes != null) applyNumeric(set, get, "ln_nodes", ln.nodes);
+          if (ln.channels != null) applyNumeric(set, get, "ln_channels", ln.channels);
       });
       follow<Awaited<ReturnType<typeof mempoolRest.recentBlocks>>>("blocks", "/v1/blocks", (data) => {
         const tip = data[0];

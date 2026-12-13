@@ -40,6 +40,7 @@ export async function mockFeeds(page: Page) {
       "/api/mempool/v1/difficulty-adjustment": { progressPercent: 50, difficultyChange: 2, remainingBlocks: 1008, estimatedRetargetDate: Date.now() + 86400000 },
       "/api/mempool/v1/mining/hashrate/3d": { currentHashrate: 1e21, currentDifficulty: 1e14 },
       "/api/mempool/v1/lightning/statistics/latest": { latest: { total_capacity: 500000000000, node_count: 10000, channel_count: 40000, added: new Date().toISOString() } },
+      "/api/mempool/v1/lightning/statistics/1y": [{ total_capacity: 500000000000, node_count: 10000, channel_count: 40000, added: Math.floor(Date.now() / 1000) }],
       "/api/mempool/v1/blocks": [{ height: 900000, id: "abcdef", timestamp: Math.floor(Date.now() / 1000) }],
       "/api/mempool/mempool/recent": [],
       "/api/mempool/v1/fees/mempool-blocks": [],
@@ -50,6 +51,28 @@ export async function mockFeeds(page: Page) {
     if (url.pathname === "/api/suite/prices") return route.fulfill({ json: { btc: 100000, eth: 3000, sol: 150, hype: 40 } });
     if (url.pathname.includes("/tip/")) return route.fulfill({ json: { height: 100, hash: "abcdef", timestamp: Date.now(), source: "Test RPC" } });
     if (url.pathname.includes("/snapshot/")) return route.fulfill({ json: snapshot() });
+    if (url.pathname.includes("/liquidity/")) {
+      const chain = url.pathname.split("/").pop();
+      return route.fulfill({
+        json: {
+          chain,
+          asOf: Date.now(),
+          errors: [],
+          rows: [
+            {
+              id: "perp-book",
+              form: "book",
+              label: "Fixture book",
+              value: 1.25,
+              unit: "bps",
+              source: "Fixture",
+              note: "Fixture spread.",
+              book: { bidUsd: 1_000_000, askUsd: 1_000_000, bidLevels: 20, askLevels: 20, reachBps: 4 },
+            },
+          ],
+        },
+      });
+    }
     if (url.pathname.includes("price-history")) {
       const points = Array.from({ length: 24 }, (_, i) => ({ t: Date.now() - (24 - i) * 3600_000, price: 3000 + i * 10 }));
       return route.fulfill({ json: { chain: url.searchParams.get("chain"), range: url.searchParams.get("range"), currency: "usd", source: "Fixture", updatedAt: Date.now(), points, candles: points.map((p) => ({ t: p.t, o: p.price - 2, h: p.price + 5, l: p.price - 5, c: p.price })), stats: { open: 3000, close: 3230, high: 3235, low: 2995, changeAbs: 230, changePct: 7.66, volumeSum: null } } });
