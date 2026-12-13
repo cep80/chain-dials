@@ -84,7 +84,7 @@ export function newestLightning(raw: unknown): {
     if (best && at <= best.at) continue;
     best = {
       capacitySats,
-      nodes: Number.isFinite(nodes) && nodes >= 0 ? nodes : null,
+      nodes,
       channels: Number.isFinite(channels) && channels >= 0 ? channels : null,
       added: new Date(at).toISOString(),
       at,
